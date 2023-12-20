@@ -40,6 +40,7 @@ classdef TestNonHydroBody < matlab.unittest.TestCase
                 fid = fopen(file, 'a');
                 fprintf(fid, '%s', 'simu.endTime = 1;');
                 fprintf(fid, '%s', 'simu.explorer = off;');
+                fclose(fid);
             end
         end
     end
