@@ -23,21 +23,25 @@ classdef TestPTOSimRM3 < matlab.unittest.TestCase
     methods(TestClassSetup)        
         function captureVisibility(testCase)
             testCase.OriginalDefault = get(0,'DefaultFigureVisible');
-        end        
-        function runBemio(testCase)            
+        end
+        function runBemio(testCase)
             cd(testCase.h5Dir);
             if isfile(testCase.h5Name)
                 fprintf('runBemio skipped, *.h5 already exists\n')
             else
-                hydro = struct();
-                hydro = readWAMIT(hydro,testCase.outName,[]);
-                hydro = radiationIRF(hydro,60,[],[],[],[]);
-                hydro = radiationIRFSS(hydro,[],[]);
-                hydro = excitationIRF(hydro,157,[],[],[],[]);
-                writeBEMIOH5(hydro)
+                bemio
             end
             cd(testCase.testDir)
-        end     
+        end
+        function simulationSettingsForTest(testCase)
+            d = dir('**/wecsimInputFile.m');
+            files = strcat({d(:).folder},filesep,{d(:).name});
+            for file = files
+                fid = fopen(file, 'a');
+                fprintf(fid, '%s', 'simu.endTime = 1;');
+                fprintf(fid, '%s', 'simu.explorer = off;');
+            end
+        end 
     end
     
     methods(TestMethodTeardown)

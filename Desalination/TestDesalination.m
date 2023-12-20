@@ -24,7 +24,7 @@ classdef TestDesalination < matlab.unittest.TestCase
     methods(TestClassSetup)        
         function captureVisibility(testCase)
             testCase.OriginalDefault = get(0,'DefaultFigureVisible');
-        end        
+        end
         function runBemio(testCase)            
             % Check for Simscape Fluids
             assumeEqual(testCase,                               ...
@@ -38,7 +38,16 @@ classdef TestDesalination < matlab.unittest.TestCase
             end
             cd(testCase.testDir)            
             testCase.hasH5 = true;            
-        end        
+        end
+        function simulationSettingsForTest(testCase)
+            d = dir('**/wecsimInputFile.m');
+            files = strcat({d(:).folder},filesep,{d(:).name});
+            for file = files
+                fid = fopen(file, 'a');
+                fprintf(fid, '%s', 'simu.endTime = 1;');
+                fprintf(fid, '%s', 'simu.explorer = off;');
+            end
+        end
     end
     
     methods(TestClassTeardown)        

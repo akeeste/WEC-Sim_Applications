@@ -23,16 +23,25 @@ classdef TestB2B < matlab.unittest.TestCase
     methods(TestClassSetup)        
         function captureVisibility(testCase)
             testCase.OriginalDefault = get(0,'DefaultFigureVisible');
-        end        
-        function runBemio(testCase)            
+        end
+        function runBemio(testCase)
             cd(testCase.h5Dir);
             if isfile(testCase.h5Name)
                 fprintf('runBemio skipped, *.h5 already exists\n')
             else
                 bemio
             end
-            cd(testCase.testDir)            
-        end        
+            cd(testCase.testDir)
+        end
+        function simulationSettingsForTest(testCase)
+            d = dir('**/wecsimInputFile.m');
+            files = strcat({d(:).folder},filesep,{d(:).name});
+            for file = files
+                fid = fopen(file, 'a');
+                fprintf(fid, '%s', 'simu.endTime = 1;');
+                fprintf(fid, '%s', 'simu.explorer = off;');
+            end
+        end
     end
     
     methods(TestMethodTeardown)
@@ -49,7 +58,7 @@ classdef TestB2B < matlab.unittest.TestCase
         end
     end
     
-    methods(Test)        
+    methods(Test)
         function testB2B_Case1(testCase)
             cd('B2B_Case1')
             wecSim

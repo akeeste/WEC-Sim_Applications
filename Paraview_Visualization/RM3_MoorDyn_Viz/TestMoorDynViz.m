@@ -6,7 +6,6 @@ classdef TestMoorDynViz < matlab.unittest.TestCase
         h5Dir = '../../_Common_Input_Files/RM3/hydroData/'
         h5Name = 'rm3.h5'
         outName = 'rm3.out'
-        hasH5 = false
     end    
     
     methods (Access = 'public')        
@@ -25,24 +24,29 @@ classdef TestMoorDynViz < matlab.unittest.TestCase
         function captureVisibility(testCase)
             testCase.OriginalDefault = get(0,'DefaultFigureVisible');
         end
-        function runBemio(testCase)            
+        function checkMoorDynInstall(testCase)            
             % Check for MoorDyn
             assumeEqual(testCase,                           ...
                         exist("MoorDyn_caller", "file"), 2, ...
-                        "MoorDyn is not installed");            
+                        "MoorDyn is not installed");
+        end
+        function runBemio(testCase)
             cd(testCase.h5Dir);
             if isfile(testCase.h5Name)
                 fprintf('runBemio skipped, *.h5 already exists\n')
             else
-                hydro = struct();
-                hydro = readWAMIT(hydro,testCase.outName,[]);            
-                hydro = radiationIRF(hydro,60,[],[],[],[]);
-                hydro = radiationIRFSS(hydro,[],[]);
-                hydro = excitationIRF(hydro,157,[],[],[],[]);            
-                writeBEMIOH5(hydro)
+                bemio
             end
             cd(testCase.testDir)
-            testCase.hasH5 = true;
+        end
+        function simulationSettingsForTest(testCase)
+            d = dir('**/wecsimInputFile.m');
+            files = strcat({d(:).folder},filesep,{d(:).name});
+            for file = files
+                fid = fopen(file, 'a');
+                fprintf(fid, '%s', 'simu.endTime = 1;');
+                fprintf(fid, '%s', 'simu.explorer = off;');
+            end
         end
     end
     
@@ -54,7 +58,7 @@ classdef TestMoorDynViz < matlab.unittest.TestCase
         end        
         function removeVTK(testCase)
             folderPath = fullfile(testCase.testDir, 'vtk');
-            if testCase.hasH5 && exist(folderPath, 'dir')
+            if exist(folderPath, 'dir')
                 rmdir(folderPath, 's');
             end
         end        

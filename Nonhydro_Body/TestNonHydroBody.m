@@ -24,7 +24,6 @@ classdef TestNonHydroBody < matlab.unittest.TestCase
         function captureVisibility(testCase)
             testCase.OriginalDefault = get(0,'DefaultFigureVisible');
         end
-        
         function runBemio(testCase)            
             cd(testCase.h5Dir);
             if isfile(testCase.h5Name)
@@ -34,7 +33,15 @@ classdef TestNonHydroBody < matlab.unittest.TestCase
             end
             cd(testCase.testDir)            
         end
-        
+        function simulationSettingsForTest(testCase)
+            d = dir('**/wecsimInputFile.m');
+            files = strcat({d(:).folder},filesep,{d(:).name});
+            for file = files
+                fid = fopen(file, 'a');
+                fprintf(fid, '%s', 'simu.endTime = 1;');
+                fprintf(fid, '%s', 'simu.explorer = off;');
+            end
+        end
     end
     
     methods(TestClassTeardown)        

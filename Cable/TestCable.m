@@ -21,12 +21,10 @@ classdef TestCable < matlab.unittest.TestCase
         end
     end
     
-    methods(TestClassSetup)        
-        
+    methods(TestClassSetup)
         function captureVisibility(testCase)
             testCase.OriginalDefault = get(0,'DefaultFigureVisible');
         end
-        
         function runBemio(testCase)            
             cd(testCase.h5Dir);
             if isfile(testCase.h5Name)
@@ -36,17 +34,23 @@ classdef TestCable < matlab.unittest.TestCase
             end
             cd(testCase.testDir)            
         end
-        
+        function simulationSettingsForTest(testCase)
+            d = dir('**/wecsimInputFile.m');
+            files = strcat({d(:).folder},filesep,{d(:).name});
+            for file = files
+                fid = fopen(file, 'a');
+                fprintf(fid, '%s', 'simu.endTime = 1;');
+                fprintf(fid, '%s', 'simu.explorer = off;');
+            end
+        end
     end    
     
     methods(TestClassTeardown)
-        
         function checkVisibilityRestored(testCase)
             set(0,'DefaultFigureVisible',testCase.OriginalDefault);
             testCase.assertEqual(get(0,'DefaultFigureVisible'),     ...
                                  testCase.OriginalDefault);
-        end       
-        
+        end
     end
     
     methods(Test)        
@@ -54,5 +58,4 @@ classdef TestCable < matlab.unittest.TestCase
             wecSim
         end        
     end
-    
 end
